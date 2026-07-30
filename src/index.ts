@@ -1,0 +1,23 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { config } from './config';
+import { errorHandler } from './middleware/errorHandler';
+import { requestLogger } from './middleware/logger';
+import { healthRouter } from './routes/health';
+import { authRouter } from './routes/auth';
+import { docsRouter } from './routes/docs';
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: config.cors.origin }));
+app.use(express.json({ limit: '10mb' }));
+app.use(requestLogger);
+app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/docs', docsRouter);
+app.use(errorHandler);
+app.listen(config.port, () => {
+  console.log(`🚀 API Forge running on port ${config.port}`);
+  console.log(`📚 API Docs: http://localhost:${config.port}/api/docs`);
+});
+export default app;
